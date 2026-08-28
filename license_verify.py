@@ -11,6 +11,8 @@ import hmac
 import json
 import time
 
+from hwid import get_hwid
+
 
 def sign(payload: bytes, secret: str) -> str:
     digest = hmac.new(secret.encode("utf-8"), payload, hashlib.sha256).digest()
@@ -31,6 +33,14 @@ def validar(caminho: str, secret: str) -> dict:
 
     if dados["expira_em"] is not None and time.time() > dados["expira_em"]:
         raise ValueError(f"Licença expirada em {time.ctime(dados['expira_em'])}.")
+
+    hwid_licenca = dados.get("hwid")
+    if hwid_licenca:
+        hwid_atual = get_hwid()
+        if hwid_atual != hwid_licenca:
+            raise ValueError(
+                f"Licença amarrada a outro hardware (esperado {hwid_licenca}, esta máquina é {hwid_atual})."
+            )
 
     return dados
 

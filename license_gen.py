@@ -21,7 +21,7 @@ def sign(payload: bytes, secret: str) -> str:
     return base64.urlsafe_b64encode(digest).decode("ascii").rstrip("=")
 
 
-def gerar_licenca(cliente: str, dias: int, features: list[str], secret: str) -> dict:
+def gerar_licenca(cliente: str, dias: int, features: list[str], secret: str, hwid: str | None = None) -> dict:
     agora = int(time.time())
     dados = {
         "cliente": cliente,
@@ -29,6 +29,7 @@ def gerar_licenca(cliente: str, dias: int, features: list[str], secret: str) -> 
         "emitida_em": agora,
         "expira_em": agora + dias * 86400 if dias > 0 else None,
         "features": features,
+        "hwid": hwid,
     }
     payload = json.dumps(dados, sort_keys=True, separators=(",", ":")).encode("utf-8")
     assinatura = sign(payload, secret)
@@ -44,11 +45,12 @@ def main():
     parser.add_argument("--dias", type=int, default=365, help="Validade em dias (0 = sem expiração)")
     parser.add_argument("--features", default="", help="Features habilitadas, separadas por vírgula")
     parser.add_argument("--secret", required=True, help="Chave secreta usada para assinar (guarde em segredo)")
+    parser.add_argument("--hwid", default=None, help="Hardware ID da máquina do cliente (amarra a licença a ela)")
     parser.add_argument("--out", default="output.license", help="Arquivo de saída")
     args = parser.parse_args()
 
     features = [f.strip() for f in args.features.split(",") if f.strip()]
-    licenca = gerar_licenca(args.cliente, args.dias, features, args.secret)
+    licenca = gerar_licenca(args.cliente, args.dias, features, args.secret, args.hwid)
 
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(licenca, f, indent=2)

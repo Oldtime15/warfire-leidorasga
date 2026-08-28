@@ -20,3 +20,9 @@ redis-data/
 .wrangler/
 .vercel/
 .dev.vars
+build/
+dist/
+*.spec
+__pycache__/
+*.pyc
+*.lic
